@@ -2,8 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   Search,
   SlidersHorizontal,
-  Map as MapIcon,
-  List,
   ShieldCheck,
   Star,
   ChevronDown,
@@ -19,7 +17,6 @@ import {
   UserPet,
 } from '../types/petmate';
 import { PetPortrait } from './PetPortrait';
-import { DiscoveryMap } from './DiscoveryMap';
 import { FilterSheet } from './FilterSheet';
 import { PetDetailSheet } from './PetDetailSheet';
 
@@ -75,9 +72,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
   const [petSwitcherOpen, setPetSwitcherOpen] = useState(false);
   const [filters, setFilters] = useState<DiscoverFilters>(DEFAULT_FILTERS);
   const [shortlistFilterOnly, setShortlistFilterOnly] = useState(false);
-  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const [selectedPetId, setSelectedPetId] = useState<string | null>(null);
   const [detailPet, setDetailPet] = useState<DiscoverPet | null>(null);
 
   const activeUserPet = useMemo(
@@ -160,9 +155,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
     setShortlistFilterOnly(false);
   };
 
-  const mapSelectedPet =
-    filteredPets.find((p) => p.id === selectedPetId) || filteredPets[0] || null;
-
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Top Half (50% excluding header & footer): Controls, Pet Switcher, Search & Quick Filters */}
@@ -226,7 +218,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                     onClick={() => {
                       setSelectedUserPetId(pet.id);
                       setPetSwitcherOpen(false);
-                      setSelectedPetId(null);
                     }}
                     className={`w-full min-h-[48px] px-3 py-2 rounded-xl flex items-center justify-between gap-3 text-left transition-colors ${
                       selected ? 'bg-[#F2ECE1]' : 'hover:bg-[#FAF7F2]'
@@ -259,7 +250,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         )}
       </div>
 
-      {/* Search + Filter + Map/List Toggle */}
+      {/* Search & Filter */}
       <div className="space-y-2.5">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
@@ -291,33 +282,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
               <span className="tabular-nums">{activeFilterCount}</span>
             )}
           </button>
-
-          <div className="flex items-center p-1 bg-[#F1ECE3] rounded-xl shrink-0">
-            <button
-              type="button"
-              onClick={() => setViewMode('list')}
-              aria-label="List view"
-              className={`min-h-[36px] min-w-[36px] rounded-lg flex items-center justify-center transition-colors ${
-                viewMode === 'list'
-                  ? 'bg-white text-[#1C1917] shadow-xs'
-                  : 'text-[#6B655E]'
-              }`}
-            >
-              <List className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('map')}
-              aria-label="Map view"
-              className={`min-h-[36px] min-w-[36px] rounded-lg flex items-center justify-center transition-colors ${
-                viewMode === 'map'
-                  ? 'bg-white text-[#1C1917] shadow-xs'
-                  : 'text-[#6B655E]'
-              }`}
-            >
-              <MapIcon className="w-4 h-4" />
-            </button>
-          </div>
         </div>
 
         {/* Interactive Quick Filter Controls */}
@@ -405,48 +369,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
 
       {/* Bottom Half (50% of screen excluding header & footer): Scrollable Pet List Only */}
       <div className="h-1/2 min-h-0 overflow-y-scroll petlist-scrollbar pr-1.5 pt-3 pb-4">
-      {viewMode === 'map' ? (
-        <div className="space-y-3">
-          <DiscoveryMap
-            pets={filteredPets}
-            radiusKm={filters.radiusKm}
-            selectedPetId={selectedPetId}
-            userCity={userCity}
-            onSelectPet={(pet) => setSelectedPetId(pet.id)}
-          />
-
-          {mapSelectedPet && (
-            <button
-              type="button"
-              onClick={() => setDetailPet(mapSelectedPet)}
-              className="w-full bg-white border border-[#E7E0D5] rounded-2xl p-3.5 flex items-center gap-3 text-left hover:border-[#1F4E3D] transition-colors"
-            >
-              <PetPortrait
-                variant={mapSelectedPet.illustration}
-                accentTint={mapSelectedPet.accentTint}
-                alt={mapSelectedPet.petName}
-                className="w-16 h-16"
-              />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-base font-semibold text-[#1C1917] truncate">
-                    {mapSelectedPet.petName}
-                  </span>
-                  <span className="text-xs font-semibold text-[#1F4E3D] tabular-nums shrink-0">
-                    {mapSelectedPet.distanceKm.toFixed(1)} km
-                  </span>
-                </div>
-                <p className="text-xs text-[#57534E] truncate mt-0.5">
-                  {mapSelectedPet.breed} · {mapSelectedPet.ageLabel} · {formatStudTerms(mapSelectedPet)}
-                </p>
-                <p className="text-xs font-semibold text-[#1F4E3D] mt-1.5">
-                  Tap to view profile & request
-                </p>
-              </div>
-            </button>
-          )}
-        </div>
-      ) : (
         <div className="space-y-3">
           {filteredPets.length === 0 ? (
             <div className="bg-white border border-[#E7E0D5] rounded-2xl p-6 text-center space-y-3">
@@ -599,7 +521,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
             })
           )}
         </div>
-      )}
       </div>
 
       {/* Filter Sheet */}
