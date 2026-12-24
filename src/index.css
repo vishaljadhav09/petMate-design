@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FAF7F2;
+    color: #1C1917;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.petlist-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 133, 125, 0.45) transparent;
+}
+
+.petlist-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.petlist-scrollbar::-webkit-scrollbar-track {
+  background: rgba(28, 25, 23, 0.04);
+  border-radius: 9999px;
+}
+
+.petlist-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(140, 133, 125, 0.45);
+  border-radius: 9999px;
+}
+
+.petlist-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #1F4E3D;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
